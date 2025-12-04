@@ -1,0 +1,10 @@
+Here is the library file structure
+
+/src/media-capture.js
+/src/media-capture.css
+/examples/audio-debug.html
+/examples/audio-default.html
+/assets/audio/beep-1.mp3 (Audio beep)
+/assets/audio/beep-2.mp3 (Short sharp beep)
+/assets/audio/beep-3.mp3 (Long sharp beep can be used for camera-shutter)
+/assets/audio/camera-shutter.mp3

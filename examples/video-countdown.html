@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video with Countdown - MediaCapture Example</title>
+    <link rel="stylesheet" href="../dist/media-capture.css">
+    <link rel="stylesheet" href="examples-common.css">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="back-link">← Back to Examples</a>
+            <h1>Video Recording with Countdown</h1>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div id="capture-container"></div>
+        
+        <div class="tabs">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="settings">Settings</button>
+                <button class="tab-button" data-tab="code">Code Example</button>
+            </div>
+            
+            <div class="tab-content active" id="settings">
+                <h3>Configuration</h3>
+                <ul class="settings-list">
+                    <li>Mode: Video</li>
+                    <li>Maximum Duration: 30 seconds</li>
+                    <li>Countdown: 3 seconds</li>
+                    <li>Countdown Sound: <code>beep-2.mp3</code></li>
+                    <li>Description: Video recording with countdown timer before recording starts</li>
+                </ul>
+            </div>
+            
+            <div class="tab-content" id="code">
+                <h3>Implementation</h3>
+                <div class="code-block">
+                    <pre>var container = document.getElementById('capture-container');
+
+var capture = new MediaCapture(container, {
+    mode: 'video',
+    max_duration: 30,
+    
+    <span class="code-comment">// Countdown settings</span>
+    countdown_enabled: true,
+    countdown_duration: 3,
+    countdown_sound_enabled: true,
+    countdown_sound_url: '../assets/audio/beep-2.mp3',
+    
+    on_video_captured: function(blob, filename, metadata) {
+        console.log('Video captured!', filename, metadata);
+    },
+    
+    on_error: function(error) {
+        console.error('Error:', error);
+    }
+});</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/media-capture.js"></script>
+    <script>
+        // Initialize MediaCapture
+        var container = document.getElementById('capture-container');
+        
+        var capture = new MediaCapture(container, {
+            mode: 'video',
+            max_duration: 30,
+            
+            // Countdown settings
+            countdown_enabled: true,
+            countdown_duration: 3,
+            countdown_sound_enabled: true,
+            countdown_sound_url: '../assets/audio/beep-2.mp3',
+            
+            on_video_captured: function(blob, filename, metadata) {
+                console.log('Video captured!', filename, metadata);
+            },
+            
+            on_error: function(error) {
+                console.error('Error:', error);
+            }
+        });
+        
+        // Tab functionality
+        var tab_buttons = document.querySelectorAll('.tab-button');
+        var tab_contents = document.querySelectorAll('.tab-content');
+        
+        tab_buttons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                var tab_name = this.getAttribute('data-tab');
+                
+                tab_buttons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                tab_contents.forEach(function(content) {
+                    content.classList.remove('active');
+                });
+                
+                this.classList.add('active');
+                document.getElementById(tab_name).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

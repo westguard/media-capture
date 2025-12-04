@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio with Custom Countdown - MediaCapture Example</title>
+    <link rel="stylesheet" href="../dist/media-capture.css">
+    <link rel="stylesheet" href="examples-common.css">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="back-link">← Back to Examples</a>
+            <h1>Audio Capture with Custom Countdown Sound</h1>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div id="capture-container"></div>
+        
+        <div class="tabs">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="settings">Settings</button>
+                <button class="tab-button" data-tab="code">Code Example</button>
+            </div>
+            
+            <div class="tab-content active" id="settings">
+                <h3>Configuration</h3>
+                <ul class="settings-list">
+                    <li>Mode: Audio</li>
+                    <li>Max Duration: 30 seconds</li>
+                    <li>Format: WebM</li>
+                    <li>Countdown: Enabled (5 seconds)</li>
+                    <li>Countdown Sound: Custom MP3 (beep-1.mp3)</li>
+                    <li>Description: Audio recording with custom countdown sound from external audio file</li>
+                </ul>
+            </div>
+            
+            <div class="tab-content" id="code">
+                <h3>Implementation</h3>
+                <div class="code-block">
+                    <pre>var container = document.getElementById('capture-container');
+
+var capture = new MediaCapture(container, {
+    mode: 'audio',
+    auto_start: false,
+    countdown_enabled: true,
+    countdown_duration: 5,
+    countdown_sound_enabled: true,
+    countdown_sound_url: '../assets/audio/beep-1.mp3',
+    
+    on_audio_captured: function(blob, filename, metadata) {
+        console.log('Audio captured!', filename, metadata);
+    },
+    
+    on_error: function(error) {
+        console.error('Error:', error);
+    }
+});</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/media-capture.js"></script>
+    <script>
+        // Initialize MediaCapture
+        var container = document.getElementById('capture-container');
+        
+        var capture = new MediaCapture(container, {
+            mode: 'audio',
+            auto_start: false,
+            countdown_enabled: true,
+            countdown_duration: 5,
+            countdown_sound_enabled: true,
+            countdown_sound_url: '../assets/audio/beep-1.mp3',
+            settings_download_enabled: true,
+            
+            on_audio_captured: function(blob, filename, metadata) {
+                console.log('Audio captured!', filename, metadata);
+                console.log('Size: ' + Math.round(metadata.size / 1024) + 'KB');
+                console.log('Duration: ' + (metadata.duration ? metadata.duration.toFixed(2) + 's' : 'N/A'));
+            },
+            
+            on_audio_started: function() {
+                console.log('Audio recording started');
+            },
+            
+            on_audio_stopped: function() {
+                console.log('Audio recording stopped');
+            },
+            
+            on_audio_paused: function() {
+                console.log('Audio recording paused');
+            },
+            
+            on_audio_resumed: function() {
+                console.log('Audio recording resumed');
+            },
+            
+            on_error: function(error) {
+                console.error('Error:', error);
+            }
+        });
+        
+        // Tab functionality
+        var tab_buttons = document.querySelectorAll('.tab-button');
+        var tab_contents = document.querySelectorAll('.tab-content');
+        
+        tab_buttons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                var tab_name = this.getAttribute('data-tab');
+                
+                tab_buttons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                tab_contents.forEach(function(content) {
+                    content.classList.remove('active');
+                });
+                
+                this.classList.add('active');
+                document.getElementById(tab_name).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

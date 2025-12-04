@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaCapture Examples</title>
+    <link rel="stylesheet" href="examples-common.css">
+    <style>
+        .intro-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .intro-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .intro-section p {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 15px 0;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            border-color: #0dcaf0;
+        }
+        .code-inline {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        .link-list {
+            list-style: none;
+            padding: 0;
+        }
+        .link-list li {
+            margin: 8px 0;
+        }
+        .link-list a {
+            color: #418FDE;
+            text-decoration: none;
+        }
+        .link-list a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>MediaCapture Examples</h1>
+            <p class="subtitle">Interactive examples demonstrating the MediaCapture library features</p>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="intro-section">
+            <h2>About MediaCapture</h2>
+            <p>MediaCapture is a lightweight, flexible JavaScript library for injecting video, photo, and audio capture functionality into any DOM element. Built with vanilla JavaScript and no dependencies required.</p>
+
+            <p><strong>Key Features:</strong> Multiple capture modes, camera controls, countdown timers, sound effects, customizable UI, comprehensive API, and WordPress-ready.</p>
+
+            <ul class="link-list">
+                <li>📚 <a href="../README.md">View Full Documentation</a></li>
+                <li>📦 <a href="README.md">Examples Documentation</a></li>
+                <li>🔧 <a href="https://bitbucket.org/westguardsolutions/media-capture">Repository</a></li>
+            </ul>
+        </div>
+
+        <div class="intro-section alert">
+            <h2>⚠️ Important: How to Run These Examples</h2>
+            <p><strong>These examples require a local web server.</strong> Modern browsers require HTTPS or localhost to access camera/microphone.</p>
+
+            <p><strong>Quick Start with Node.js:</strong></p>
+            <pre style="background: #fff; padding: 10px; border-radius: 4px; overflow-x: auto;">npm install -g http-server
+http-server -p 8080
+# Then open: http://localhost:8080/examples/</pre>
+
+            <p><strong>Or use Python:</strong></p>
+            <pre style="background: #fff; padding: 10px; border-radius: 4px; overflow-x: auto;">python -m http.server 8080
+# Then open: http://localhost:8080/examples/</pre>
+
+            <p>See <a href="README.md">examples/README.md</a> for more options and troubleshooting.</p>
+        </div>
+
+        <div class="intro-section alert-info">
+            <h2>🔐 Browser Permissions</h2>
+            <p>When you first open an example, your browser will prompt you to allow camera and/or microphone access. You must grant these permissions for the examples to work.</p>
+            <p><strong>Supported Browsers:</strong> Chrome 49+, Firefox 29+, Safari 14.1+, Edge 15+, Opera 36+ (IE not supported)</p>
+        </div>
+        <div class="section-header">
+            <h2>Video Examples</h2>
+        </div>
+        <div class="examples-grid">
+            <a href="video-default.html" class="example-card">
+                <h2>Default Video</h2>
+                <p>Basic video recording with 30 second maximum duration and audio capture.</p>
+                <span class="badge">Video Mode</span>
+            </a>
+            
+            <a href="video-events.html" class="example-card">
+                <h2>Video Events</h2>
+                <p>Control video recording programmatically using external buttons, pause/resume functionality, and public methods.</p>
+                <span class="badge">Video Mode</span>
+                <span class="badge">Events API</span>
+            </a>
+            
+            <a href="video-countdown.html" class="example-card">
+                <h2>Video + Countdown</h2>
+                <p>Video recording with 3 second countdown and countdown beep sound effect.</p>
+                <span class="badge">Video Mode</span>
+                <span class="badge">Countdown</span>
+                <span class="badge">Sounds</span>
+            </a>
+            
+            <a href="video-custom-style.html" class="example-card">
+                <h2>Video + Custom Styling</h2>
+                <p>Video recording with custom CSS styling showing how to customize the appearance.</p>
+                <span class="badge">Video Mode</span>
+                <span class="badge">Custom CSS</span>
+            </a>
+        </div>
+        
+        <div class="section-header">
+            <h2>Photo Examples</h2>
+        </div>
+        <div class="examples-grid">
+            <a href="photo-default.html" class="example-card">
+                <h2>Default Photo</h2>
+                <p>Basic photo capture with default settings. Click to take a photo instantly.</p>
+                <span class="badge">Photo Mode</span>
+            </a>
+            
+            <a href="photo-events.html" class="example-card">
+                <h2>Photo Events</h2>
+                <p>Control photo capture programmatically using external buttons and public methods.</p>
+                <span class="badge">Photo Mode</span>
+                <span class="badge">Events API</span>
+            </a>
+            
+            <a href="photo-countdown-sounds.html" class="example-card">
+                <h2>Photo + Countdown + Sounds</h2>
+                <p>Photo capture with 3 second countdown, countdown beep, and shutter sound effect.</p>
+                <span class="badge">Photo Mode</span>
+                <span class="badge">Countdown</span>
+                <span class="badge">Sounds</span>
+            </a>
+        </div>
+        
+        <div class="section-header">
+            <h2>Audio Examples</h2>
+        </div>
+        <div class="examples-grid">
+            <a href="audio-default.html" class="example-card">
+                <h2>Default Audio</h2>
+                <p>Basic audio recording with default settings and 30 second maximum duration.</p>
+                <span class="badge">Audio Mode</span>
+            </a>
+            
+            <a href="audio-events.html" class="example-card">
+                <h2>Audio Events</h2>
+                <p>Control audio recording programmatically using external buttons, pause/resume functionality, and public methods.</p>
+                <span class="badge">Audio Mode</span>
+                <span class="badge">Events API</span>
+            </a>
+            
+            <a href="audio-countdown.html" class="example-card">
+                <h2>Audio + Countdown</h2>
+                <p>Audio recording with 3 second countdown and countdown beep sound effect.</p>
+                <span class="badge">Audio Mode</span>
+                <span class="badge">Countdown</span>
+                <span class="badge">Sounds</span>
+            </a>
+            
+            <a href="audio-countdown-custom.html" class="example-card">
+                <h2>Audio + Custom Countdown</h2>
+                <p>Audio recording with 5 second countdown using custom audio file (beep-1.mp3).</p>
+                <span class="badge">Audio Mode</span>
+                <span class="badge">Countdown</span>
+                <span class="badge">Custom Sound</span>
+            </a>
+        </div>
+
+        <div class="section-header">
+            <h2>Advanced Examples</h2>
+        </div>
+        <div class="examples-grid">
+            <a href="format-detection.html" class="example-card">
+                <h2>Format Detection</h2>
+                <p>Detect browser format support and dynamically choose appropriate formats for maximum compatibility.</p>
+                <span class="badge">Cross-Browser</span>
+                <span class="badge">Format Support</span>
+            </a>
+
+            <a href="server-upload.html" class="example-card">
+                <h2>Server Upload</h2>
+                <p>Capture video and upload it to a server using Fetch API with progress indication and error handling.</p>
+                <span class="badge">Video Mode</span>
+                <span class="badge">Server Integration</span>
+            </a>
+
+            <a href="auto-start.html" class="example-card">
+                <h2>Auto Start Camera</h2>
+                <p>Automatically start the camera when the page loads for streamlined user experience.</p>
+                <span class="badge">Video Mode</span>
+                <span class="badge">Auto Start</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

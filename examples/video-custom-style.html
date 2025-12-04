@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video with Custom Styling - MediaCapture Example</title>
+    <link rel="stylesheet" href="../dist/media-capture.css">
+    <link rel="stylesheet" href="examples-common.css">
+    <style>
+        /* Custom MediaCapture Styling - Brand Colors Example */
+        :root {
+            /* Control colors - Using brand colors */
+            --mc-control-color-background: #002E5D;
+            --mc-control-color: #418FDE;
+            --mc-control-color-record: #dc3545;
+            --mc-control-color-level: #418FDE;
+            
+            /* Control size */
+            --mc-control-size: 50px;
+            --mc-control-gap: 12px;
+            
+            /* Border styling */
+            --mc-border: 2px solid #418FDE;
+            --mc-border-radius: 12px;
+            --mc-border-color-hover: #6da9e8;
+            --mc-border-color-focus: #6da9e8;
+            --mc-box-shadow: 0 0 0 3px rgba(65, 143, 222, 0.3);
+            
+            /* Countdown styling */
+            --mc-countdown-color: #418FDE;
+            --mc-countdown-color-background: rgba(0, 46, 93, 0.95);
+            --mc-countdown-font-size: 140px;
+            --mc-countdown-font-weight: bold;
+            
+            /* Settings panel */
+            --mc-settings-color: #333;
+            --mc-settings-color-background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="back-link">← Back to Examples</a>
+            <h1>Video Recording with Custom Styling</h1>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div id="capture-container"></div>
+        
+        <div class="tabs">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="settings">Settings</button>
+                <button class="tab-button" data-tab="css">Custom CSS</button>
+                <button class="tab-button" data-tab="code">Code Example</button>
+            </div>
+            
+            <div class="tab-content active" id="settings">
+                <h3>Configuration</h3>
+                <ul class="settings-list">
+                    <li>Mode: Video</li>
+                    <li>Maximum Duration: 30 seconds</li>
+                    <li>Custom Styling: Brand color theme applied</li>
+                    <li>Control Size: 50px (larger buttons)</li>
+                    <li>Description: Demonstrates how to customize MediaCapture appearance using CSS variables</li>
+                </ul>
+            </div>
+            
+            <div class="tab-content" id="css">
+                <h3>Custom CSS Variables</h3>
+                <div class="code-block">
+                    <pre><span class="code-comment">/* Apply custom styles using CSS variables */</span>
+:root {
+    <span class="code-comment">/* Control colors - Using brand colors */</span>
+    --mc-control-color-background: #002E5D;
+    --mc-control-color: #418FDE;
+    --mc-control-color-record: #dc3545;
+    --mc-control-color-level: #418FDE;
+    
+    <span class="code-comment">/* Control size */</span>
+    --mc-control-size: 50px;
+    --mc-control-gap: 12px;
+    
+    <span class="code-comment">/* Border styling */</span>
+    --mc-border: 2px solid #418FDE;
+    --mc-border-radius: 12px;
+    --mc-border-color-hover: #6da9e8;
+    --mc-border-color-focus: #6da9e8;
+    --mc-box-shadow: 0 0 0 3px rgba(65, 143, 222, 0.3);
+    
+    <span class="code-comment">/* Countdown styling */</span>
+    --mc-countdown-color: #418FDE;
+    --mc-countdown-color-background: rgba(0, 46, 93, 0.95);
+    --mc-countdown-font-size: 140px;
+    --mc-countdown-font-weight: bold;
+    
+    <span class="code-comment">/* Settings panel */</span>
+    --mc-settings-color: #333;
+    --mc-settings-color-background: #ffffff;
+}</pre>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="code">
+                <h3>Implementation</h3>
+                <div class="code-block">
+                    <pre>var container = document.getElementById('capture-container');
+
+var capture = new MediaCapture(container, {
+    mode: 'video',
+    max_duration: 30,
+    
+    on_video_captured: function(blob, filename, metadata) {
+        console.log('Video captured!', filename, metadata);
+    },
+    
+    on_error: function(error) {
+        console.error('Error:', error);
+    }
+});</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/media-capture.js"></script>
+    <script>
+        // Initialize MediaCapture
+        var container = document.getElementById('capture-container');
+        
+        var capture = new MediaCapture(container, {
+            mode: 'video',
+            max_duration: 30,
+            
+            on_video_captured: function(blob, filename, metadata) {
+                console.log('Video captured!', filename, metadata);
+            },
+            
+            on_error: function(error) {
+                console.error('Error:', error);
+            }
+        });
+        
+        // Tab functionality
+        var tab_buttons = document.querySelectorAll('.tab-button');
+        var tab_contents = document.querySelectorAll('.tab-content');
+        
+        tab_buttons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                var tab_name = this.getAttribute('data-tab');
+                
+                tab_buttons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                tab_contents.forEach(function(content) {
+                    content.classList.remove('active');
+                });
+                
+                this.classList.add('active');
+                document.getElementById(tab_name).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

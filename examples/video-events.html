@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Events - MediaCapture Example</title>
+    <link rel="stylesheet" href="../dist/media-capture.css">
+    <link rel="stylesheet" href="examples-common.css">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="back-link">← Back to Examples</a>
+            <h1>Video Events - External Control Demo</h1>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div id="capture-container"></div>
+        
+        <div class="tabs">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="controls">External Controls</button>
+                <button class="tab-button" data-tab="events">Event Log</button>
+                <button class="tab-button" data-tab="settings">Settings</button>
+                <button class="tab-button" data-tab="code">Code Example</button>
+            </div>
+            
+            <div class="tab-content active" id="controls">
+                <div class="controls-section">
+                    <h3>Camera Controls</h3>
+                    <div class="button-group">
+                        <button id="btn-start" class="external-btn btn-primary">Start Camera</button>
+                        <button id="btn-flip" class="external-btn btn-primary" disabled>Flip Camera</button>
+                        <button id="btn-stop" class="external-btn btn-danger" disabled>Stop Camera</button>
+                    </div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Recording Controls</h3>
+                    <div class="button-group">
+                        <button id="btn-video-start" class="external-btn btn-success" disabled>Start Recording</button>
+                        <button id="btn-video-pause" class="external-btn btn-secondary" disabled>Pause Recording</button>
+                        <button id="btn-video-resume" class="external-btn btn-secondary" disabled>Resume Recording</button>
+                        <button id="btn-video-stop" class="external-btn btn-danger" disabled>Stop Recording</button>
+                    </div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Video Management</h3>
+                    <div class="button-group">
+                        <button id="btn-video-retake" class="external-btn btn-primary" disabled>Retake Video</button>
+                        <button id="btn-video-cancel" class="external-btn btn-secondary" disabled>Cancel Retake</button>
+                        <button id="btn-download" class="external-btn btn-success" disabled>Download Video</button>
+                    </div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Playback Controls</h3>
+                    <div class="button-group">
+                        <button id="btn-playback-play" class="external-btn btn-success" disabled>Play Video</button>
+                        <button id="btn-playback-pause" class="external-btn btn-secondary" disabled>Pause Video</button>
+                        <button id="btn-playback-stop" class="external-btn btn-danger" disabled>Stop Video</button>
+                        <button id="btn-playback-toggle" class="external-btn btn-primary" disabled>Toggle Play/Pause</button>
+                    </div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Status Methods</h3>
+                    <div class="button-group">
+                        <button id="btn-check-playing" class="external-btn btn-info">Check is_playing()</button>
+                        <button id="btn-check-video" class="external-btn btn-info">Check has_video()</button>
+                        <button id="btn-get-meta" class="external-btn btn-info">Get get_meta()</button>
+                    </div>
+                    <div id="status-display" style="margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 4px; font-family: monospace; display: none;"></div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Settings Controls</h3>
+                    <div class="button-group">
+                        <button id="btn-settings-open" class="external-btn btn-secondary" disabled>Open Settings</button>
+                        <button id="btn-settings-close" class="external-btn btn-secondary" disabled>Close Settings</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="events">
+                <h3>Event Log</h3>
+                <div id="event-log"></div>
+            </div>
+            
+            <div class="tab-content" id="settings">
+                <h3>Configuration</h3>
+                <ul class="settings-list">
+                    <li>Mode: Video</li>
+                    <li>Maximum Duration: 30 seconds</li>
+                    <li>Download Enabled: Yes</li>
+                    <li>Log Settings: <code>log: true</code>, <code>log_to_console: true</code>, <code>on_log: function(message, args, level)</code></li>
+                    <li>Public Methods: <code>stream_start()</code>, <code>stream_flip()</code>, <code>stream_stop()</code>, <code>video_start()</code>, <code>video_stop()</code>, <code>video_pause()</code>, <code>video_resume()</code>, <code>video_retake()</code>, <code>video_cancel()</code>, <code>playback_play()</code>, <code>playback_pause()</code>, <code>playback_stop()</code>, <code>playback_toggle()</code>, <code>is_playing()</code>, <code>has_video()</code>, <code>has_photo()</code>, <code>get_blob()</code>, <code>get_meta()</code>, <code>download()</code>, <code>settings_open()</code>, <code>settings_close()</code></li>
+                    <li>UI State Events: <code>mc-ui-flip-on/off</code>, <code>mc-ui-start-on/off</code>, <code>mc-ui-stop-on/off</code>, <code>mc-ui-pause-on/off</code>, <code>mc-ui-resume-on/off</code>, <code>mc-ui-retake-on/off</code>, <code>mc-ui-cancel-on/off</code>, <code>mc-ui-settings-on/off</code>, <code>mc-ui-download-on/off</code>, <code>mc-ui-playback-play-on/off</code>, <code>mc-ui-playback-pause-on/off</code>, <code>mc-ui-playback-toggle-on/off</code>, <code>mc-ui-playback-stop-on/off</code></li>
+                    <li>Description: Demonstrates programmatic video control via external buttons, real-time event monitoring through logging, and UI state management</li>
+                </ul>
+            </div>
+            
+            <div class="tab-content" id="code">
+                <h3>Implementation Example</h3>
+                <div class="code-block">
+                    <pre><span class="code-comment">// Initialize MediaCapture with logging</span>
+var container = document.getElementById('capture-container');
+var capture = new MediaCapture(container, {
+    mode: 'video',
+    max_duration: 30,
+    settings_download_enabled: true,
+    log: true,
+    log_to_console: true,
+    on_log: function(message, args, level) {
+        <span class="code-comment">// Handle logs - update UI, send to server, etc.</span>
+        console.log('[Custom Handler]', message, args);
+    },
+    on_video_captured: function(blob, filename, metadata) {
+        console.log('Video captured!', filename, metadata);
+    }
+});
+
+<span class="code-comment">// UI state events for button management</span>
+container.addEventListener('mc-ui-start-on', function(e) {
+    if (e.detail.instance === capture) {
+        btn_video_start.disabled = false;
+    }
+});
+
+container.addEventListener('mc-ui-download-on', function(e) {
+    if (e.detail.instance === capture) {
+        btn_download.disabled = false;
+    }
+});
+
+container.addEventListener('mc-ui-download-off', function(e) {
+    if (e.detail.instance === capture) {
+        btn_download.disabled = true;
+    }
+});
+
+<span class="code-comment">// Call public methods</span>
+btn_start.addEventListener('click', function() {
+    capture.stream_start();
+});
+
+btn_video_start.addEventListener('click', function() {
+    capture.video_start();
+});
+
+btn_video_pause.addEventListener('click', function() {
+    capture.video_pause();
+});
+
+<span class="code-comment">// Download captured video</span>
+btn_download.addEventListener('click', function() {
+    if (capture.has_video()) {
+        capture.download();
+    }
+});
+
+<span class="code-comment">// Playback control methods</span>
+btn_playback_play.addEventListener('click', function() {
+    capture.playback_play();
+});
+
+btn_playback_toggle.addEventListener('click', function() {
+    capture.playback_toggle();
+});
+
+<span class="code-comment">// Status check methods</span>
+btn_check_playing.addEventListener('click', function() {
+    var is_playing = capture.is_playing();
+    console.log('is_playing() =', is_playing);
+});
+
+btn_check_video.addEventListener('click', function() {
+    var has_video = capture.has_video();
+    console.log('has_video() =', has_video);
+});
+
+btn_get_meta.addEventListener('click', function() {
+    var meta = capture.get_meta();
+    console.log('get_meta() =', meta);
+});</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/media-capture.js"></script>
+    <script>
+        // Get button references
+        var btn_start = document.getElementById('btn-start');
+        var btn_flip = document.getElementById('btn-flip');
+        var btn_stop = document.getElementById('btn-stop');
+        var btn_video_start = document.getElementById('btn-video-start');
+        var btn_video_pause = document.getElementById('btn-video-pause');
+        var btn_video_resume = document.getElementById('btn-video-resume');
+        var btn_video_stop = document.getElementById('btn-video-stop');
+        var btn_video_retake = document.getElementById('btn-video-retake');
+        var btn_video_cancel = document.getElementById('btn-video-cancel');
+        var btn_download = document.getElementById('btn-download');
+        var btn_playback_play = document.getElementById('btn-playback-play');
+        var btn_playback_pause = document.getElementById('btn-playback-pause');
+        var btn_playback_stop = document.getElementById('btn-playback-stop');
+        var btn_playback_toggle = document.getElementById('btn-playback-toggle');
+        var btn_check_playing = document.getElementById('btn-check-playing');
+        var btn_check_video = document.getElementById('btn-check-video');
+        var btn_get_meta = document.getElementById('btn-get-meta');
+        var btn_settings_open = document.getElementById('btn-settings-open');
+        var btn_settings_close = document.getElementById('btn-settings-close');
+        var status_display = document.getElementById('status-display');
+        var event_log = document.getElementById('event-log');
+        
+        // Event logging function
+        function log_event(message, type) {
+            var timestamp = new Date().toLocaleTimeString();
+            var log_class = '';
+            if (type === 'success') {
+                log_class = 'log-success';
+            } else if (type === 'error') {
+                log_class = 'log-error';
+            }
+            
+            var entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = '<span class="log-time">[' + timestamp + ']</span> <span class="' + log_class + '">' + message + '</span>';
+            event_log.appendChild(entry);
+            event_log.scrollTop = event_log.scrollHeight;
+        }
+        
+        // Initialize MediaCapture
+        var container = document.getElementById('capture-container');
+
+        var capture = new MediaCapture(container, {
+            mode: 'video',
+            max_duration: 30,
+            settings_download_enabled: true,
+            log: true,
+            on_log: function(message, args, level) {
+                // Build message with any additional arguments
+                var full_message = message;
+                if (args.length > 0) {
+                    full_message += ' ' + args.join(' ');
+                }
+                
+                // Log to Event Log with appropriate level styling
+                log_event('[MediaCapture] ' + full_message, level === 'error' ? 'error' : (level === 'warn' ? 'warn' : ''));
+            },
+            on_video_captured: function(blob, filename, metadata) {
+                log_event('Callback: on_video_captured (' + filename + ', ' + Math.round(blob.size / 1024) + 'KB)', 'success');
+            },
+            on_error: function(error) {
+                log_event('Callback: on_error (' + error + ')', 'error');
+            }
+        });
+        
+        log_event('MediaCapture initialized');
+        
+        // UI state events - these control button states
+        container.addEventListener('mc-ui-stream-start-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_start.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stream-start-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_start.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stream-stop-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_stop.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stream-stop-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_stop.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-flip-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_flip.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-flip-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_flip.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-start-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_start.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-start-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_start.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stop-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_stop.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stop-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_stop.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-pause-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_pause.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-pause-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_pause.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-resume-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_resume.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-resume-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_resume.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-retake-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_retake.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-retake-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_retake.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-cancel-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_cancel.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-cancel-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_video_cancel.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-play-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_play.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-play-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_play.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-pause-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_pause.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-pause-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_pause.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-toggle-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_toggle.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-toggle-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_toggle.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-stop-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_stop.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-playback-stop-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_playback_stop.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-open-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_open.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-open-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_open.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-close-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_close.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-close-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_close.disabled = true;
+            }
+        });
+        
+        // Button: Start Camera
+        btn_start.addEventListener('click', function() {
+            capture.stream_start();
+        });
+        
+        // Button: Flip Camera
+        btn_flip.addEventListener('click', function() {
+            capture.stream_flip();
+        });
+        
+        // Button: Start Recording
+        btn_video_start.addEventListener('click', function() {
+            capture.video_start();
+        });
+        
+        // Button: Pause Recording
+        btn_video_pause.addEventListener('click', function() {
+            capture.video_pause();
+        });
+        
+        // Button: Resume Recording
+        btn_video_resume.addEventListener('click', function() {
+            capture.video_resume();
+        });
+        
+        // Button: Stop Recording
+        btn_video_stop.addEventListener('click', function() {
+            capture.video_stop();
+        });
+        
+        // Button: Retake Video
+        btn_video_retake.addEventListener('click', function() {
+            capture.video_retake();
+        });
+        
+        // Button: Cancel Retake
+        btn_video_cancel.addEventListener('click', function(e) {
+            e.stopPropagation();
+            capture.video_cancel();
+        });
+        
+        // Button: Download Video
+        btn_download.addEventListener('click', function() {
+            if (capture.has_video()) {
+                capture.download();
+            }
+        });
+        
+        // Button: Open Settings
+        btn_settings_open.addEventListener('click', function(e) {
+            e.stopPropagation();
+            capture.settings_open();
+        });
+        
+        // Button: Close Settings
+        btn_settings_close.addEventListener('click', function(e) {
+            e.stopPropagation();
+            capture.settings_close();
+        });
+        
+        // Button: Stop Stream
+        btn_stop.addEventListener('click', function() {
+            capture.stream_stop();
+        });
+        
+        // Button: Play Video
+        btn_playback_play.addEventListener('click', function() {
+            capture.playback_play();
+        });
+        
+        // Button: Pause Video
+        btn_playback_pause.addEventListener('click', function() {
+            capture.playback_pause();
+        });
+        
+        // Button: Toggle Play/Pause
+        btn_playback_toggle.addEventListener('click', function() {
+            capture.playback_toggle();
+        });
+        
+        // Button: Stop Video
+        btn_playback_stop.addEventListener('click', function() {
+            capture.playback_stop();
+        });
+        
+        // Button: Check is_playing()
+        btn_check_playing.addEventListener('click', function() {
+            var is_playing = capture.is_playing();
+            
+            // Show immediate feedback
+            status_display.style.display = 'block';
+            status_display.innerHTML = '<strong>is_playing()</strong> = <span style="color: ' + (is_playing ? '#28a745' : '#dc3545') + '; font-weight: bold;">' + is_playing + '</span>';
+        });
+        
+        // Button: Check has_video()
+        btn_check_video.addEventListener('click', function() {
+            var has_video = capture.has_video();
+            
+            // Show immediate feedback
+            status_display.style.display = 'block';
+            status_display.innerHTML = '<strong>has_video()</strong> = <span style="color: ' + (has_video ? '#28a745' : '#dc3545') + '; font-weight: bold;">' + has_video + '</span>';
+        });
+        
+        // Button: Get get_meta()
+        btn_get_meta.addEventListener('click', function() {
+            var meta = capture.get_meta();
+            
+            if (meta) {
+                // Show detailed metadata
+                status_display.style.display = 'block';
+                var meta_html = '<strong>get_meta()</strong><br>';
+                meta_html += 'Type: ' + meta.type + '<br>';
+                meta_html += 'Format: ' + meta.format + '<br>';
+                meta_html += 'Size: ' + Math.round(meta.size / 1024) + ' KB<br>';
+                meta_html += 'MIME: ' + meta.mime_type + '<br>';
+                meta_html += 'Facing: ' + meta.facing_mode + '<br>';
+                if (meta.duration) {
+                    meta_html += 'Duration: ' + meta.duration.toFixed(2) + 's<br>';
+                }
+                if (meta.resolution) {
+                    meta_html += 'Resolution: ' + meta.resolution + '<br>';
+                }
+                meta_html += 'Filename: ' + meta.filename;
+                status_display.innerHTML = meta_html;
+            } else {
+                status_display.style.display = 'block';
+                status_display.innerHTML = '<strong>get_meta()</strong> = <span style="color: #dc3545; font-weight: bold;">null</span> (no video captured)';
+            }
+        });
+        
+        // Tab functionality
+        var tab_buttons = document.querySelectorAll('.tab-button');
+        var tab_contents = document.querySelectorAll('.tab-content');
+        
+        tab_buttons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                var tab_name = this.getAttribute('data-tab');
+                
+                tab_buttons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                tab_contents.forEach(function(content) {
+                    content.classList.remove('active');
+                });
+                
+                this.classList.add('active');
+                document.getElementById(tab_name).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

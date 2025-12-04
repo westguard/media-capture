@@ -1,0 +1,26 @@
+{
+  "name": "media-capture",
+  "version": "1.0.0",
+  "description": "A library for injecting video/photo/audio capture functionality into a DOM element",
+  "main": "dist/media-capture.js",
+  "style": "dist/media-capture.css",
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch",
+    "dev": "node build.js --watch"
+  },
+  "keywords": [
+    "media",
+    "capture",
+    "video",
+    "photo",
+    "audio",
+    "recording",
+    "camera"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "sass": "^1.69.5"
+  }
+}

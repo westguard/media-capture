@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Events - MediaCapture Example</title>
+    <link rel="stylesheet" href="../dist/media-capture.css">
+    <link rel="stylesheet" href="examples-common.css">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="back-link">← Back to Examples</a>
+            <h1>Photo Events - External Control Demo</h1>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div id="capture-container"></div>
+        
+        <div class="tabs">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="controls">External Controls</button>
+                <button class="tab-button" data-tab="events">Event Log</button>
+                <button class="tab-button" data-tab="settings">Settings</button>
+                <button class="tab-button" data-tab="code">Code Example</button>
+            </div>
+            
+            <div class="tab-content active" id="controls">
+                <div class="controls-section">
+                    <h3>Camera Controls</h3>
+                    <div class="button-group">
+                        <button id="btn-start" class="external-btn btn-primary">Start Camera</button>
+                        <button id="btn-flip" class="external-btn btn-primary" disabled>Flip Camera</button>
+                        <button id="btn-stop" class="external-btn btn-danger" disabled>Stop Camera</button>
+                    </div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Photo Controls</h3>
+                    <div class="button-group">
+                        <button id="btn-capture" class="external-btn btn-success" disabled>Capture Photo</button>
+                        <button id="btn-retake" class="external-btn btn-primary" disabled>Retake Photo</button>
+                        <button id="btn-cancel" class="external-btn btn-secondary" disabled>Cancel Retake</button>
+                        <button id="btn-download" class="external-btn btn-success" disabled>Download Photo</button>
+                    </div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Status Methods</h3>
+                    <div class="button-group">
+                        <button id="btn-check-photo" class="external-btn btn-info">Check has_photo()</button>
+                        <button id="btn-get-meta" class="external-btn btn-info">Get get_meta()</button>
+                    </div>
+                    <div id="status-display" style="margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 4px; font-family: monospace; display: none;"></div>
+                </div>
+                
+                <div class="controls-section">
+                    <h3>Settings Controls</h3>
+                    <div class="button-group">
+                        <button id="btn-settings-open" class="external-btn btn-secondary" disabled>Open Settings</button>
+                        <button id="btn-settings-close" class="external-btn btn-secondary" disabled>Close Settings</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="events">
+                <h3>Event Log</h3>
+                <div id="event-log"></div>
+            </div>
+            
+            <div class="tab-content" id="settings">
+                <h3>Configuration</h3>
+                <ul class="settings-list">
+                    <li>Mode: Photo</li>
+                    <li>Log Settings: <code>log: true</code>, <code>log_to_console: true</code>, <code>on_log: function(message, args, level)</code></li>
+                    <li>Public Methods: <code>stream_start()</code>, <code>stream_flip()</code>, <code>stream_stop()</code>, <code>photo_capture()</code>, <code>photo_retake()</code>, <code>photo_cancel()</code>, <code>has_photo()</code>, <code>get_blob()</code>, <code>get_meta()</code>, <code>download()</code>, <code>settings_open()</code>, <code>settings_close()</code></li>
+                    <li>UI State Events: <code>mc-ui-flip-on/off</code>, <code>mc-ui-capture-on/off</code>, <code>mc-ui-retake-on/off</code>, <code>mc-ui-cancel-on/off</code>, <code>mc-ui-settings-on/off</code>, <code>mc-ui-start-on/off</code>, <code>mc-ui-stop-on/off</code>, <code>mc-ui-download-on/off</code></li>
+                    <li>Description: Demonstrates programmatic control via external buttons, real-time event monitoring through logging, and UI state management</li>
+                </ul>
+            </div>
+            
+            <div class="tab-content" id="code">
+                <h3>Implementation Example</h3>
+                <div class="code-block">
+                    <pre><span class="code-comment">// Initialize MediaCapture with logging</span>
+var container = document.getElementById('capture-container');
+var capture = new MediaCapture(container, {
+    mode: 'photo',
+    log: true,
+    log_to_console: true,
+    on_log: function(message, args, level) {
+        <span class="code-comment">// Handle logs - update UI, send to server, etc.</span>
+        console.log('[Custom Handler]', message, args);
+    },
+    on_photo_captured: function(blob, filename, metadata) {
+        console.log('Photo captured!', filename, metadata);
+    }
+});
+
+<span class="code-comment">// UI state events for button management</span>
+container.addEventListener('mc-ui-capture-on', function(e) {
+    if (e.detail.instance === capture) {
+        btn_capture.disabled = false;
+    }
+});
+
+container.addEventListener('mc-ui-retake-on', function(e) {
+    if (e.detail.instance === capture) {
+        btn_download.disabled = false;
+    }
+});
+
+<span class="code-comment">// Call public methods</span>
+btn_start.addEventListener('click', function() {
+    capture.stream_start();
+});
+
+btn_capture.addEventListener('click', function() {
+    capture.photo_capture();
+});
+
+<span class="code-comment">// Download captured photo</span>
+btn_download.addEventListener('click', function() {
+    if (capture.has_photo()) {
+        capture.download();
+    }
+});
+
+<span class="code-comment">// Status check methods</span>
+btn_check_photo.addEventListener('click', function() {
+    var has_photo = capture.has_photo();
+    console.log('has_photo() =', has_photo);
+});</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/media-capture.js"></script>
+    <script>
+        // Get button references
+        var btn_start = document.getElementById('btn-start');
+        var btn_flip = document.getElementById('btn-flip');
+        var btn_stop = document.getElementById('btn-stop');
+        var btn_capture = document.getElementById('btn-capture');
+        var btn_retake = document.getElementById('btn-retake');
+        var btn_cancel = document.getElementById('btn-cancel');
+        var btn_download = document.getElementById('btn-download');
+        var btn_settings_open = document.getElementById('btn-settings-open');
+        var btn_settings_close = document.getElementById('btn-settings-close');
+        var btn_check_photo = document.getElementById('btn-check-photo');
+        var btn_get_meta = document.getElementById('btn-get-meta');
+        var event_log = document.getElementById('event-log');
+        var status_display = document.getElementById('status-display');
+        
+        // Event logging function
+        function log_event(message, type) {
+            var timestamp = new Date().toLocaleTimeString();
+            var log_class = '';
+            if (type === 'success') {
+                log_class = 'log-success';
+            } else if (type === 'error') {
+                log_class = 'log-error';
+            }
+            
+            var entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = '<span class="log-time">[' + timestamp + ']</span> <span class="' + log_class + '">' + message + '</span>';
+            event_log.appendChild(entry);
+            event_log.scrollTop = event_log.scrollHeight;
+        }
+        
+        // Initialize MediaCapture
+        var container = document.getElementById('capture-container');
+        
+        var capture = new MediaCapture(container, {
+            mode: 'photo',
+            log: true,
+            on_log: function(message, args, level) {
+                // Build message with any additional arguments
+                var full_message = message;
+                if (args.length > 0) {
+                    full_message += ' ' + args.join(' ');
+                }
+                
+                // Log to Event Log with appropriate level styling
+                log_event('[MediaCapture] ' + full_message, level === 'error' ? 'error' : (level === 'warn' ? 'warn' : ''));
+            },
+            on_photo_captured: function(blob, filename, metadata) {
+                log_event('Callback: on_photo_captured (' + filename + ', ' + Math.round(blob.size / 1024) + 'KB)', 'success');
+            },
+            on_error: function(error) {
+                log_event('Callback: on_error (' + error + ')', 'error');
+            }
+        });
+        
+        log_event('MediaCapture initialized');
+        
+        // UI state events - these control button states
+        container.addEventListener('mc-ui-stream-start-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_start.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stream-start-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_start.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stream-stop-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_stop.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stream-stop-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_stop.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-flip-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_flip.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-flip-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_flip.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-capture-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_capture.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-capture-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_capture.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-retake-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_retake.disabled = false;
+                btn_download.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-retake-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_retake.disabled = true;
+                btn_download.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-cancel-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_cancel.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-cancel-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_cancel.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-open-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_open.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-open-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_open.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-close-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_close.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-settings-close-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_settings_close.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-start-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_start.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-start-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_start.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stop-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_stop.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-stop-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_stop.disabled = true;
+            }
+        });
+        
+        container.addEventListener('mc-ui-download-on', function(e) {
+            if (e.detail.instance === capture) {
+                btn_download.disabled = false;
+            }
+        });
+        
+        container.addEventListener('mc-ui-download-off', function(e) {
+            if (e.detail.instance === capture) {
+                btn_download.disabled = true;
+            }
+        });
+        
+        // Button: Start Camera
+        btn_start.addEventListener('click', function() {
+            capture.stream_start();
+        });
+        
+        // Button: Flip Camera
+        btn_flip.addEventListener('click', function() {
+            capture.stream_flip();
+        });
+        
+        // Button: Capture Photo
+        btn_capture.addEventListener('click', function() {
+            capture.photo_capture();
+        });
+        
+        // Button: Retake Photo
+        btn_retake.addEventListener('click', function() {
+            capture.photo_retake();
+        });
+        
+        // Button: Cancel Retake
+        btn_cancel.addEventListener('click', function(e) {
+            e.stopPropagation();
+            capture.photo_cancel();
+        });
+        
+        // Button: Download Photo
+        btn_download.addEventListener('click', function() {
+            if (capture.has_photo()) {
+                capture.download();
+            }
+        });
+        
+        // Button: Check has_photo()
+        btn_check_photo.addEventListener('click', function() {
+            var has_photo = capture.has_photo();
+            
+            // Show immediate feedback
+            status_display.style.display = 'block';
+            status_display.innerHTML = '<strong>has_photo()</strong> = <span style="color: ' + (has_photo ? '#28a745' : '#dc3545') + '; font-weight: bold;">' + has_photo + '</span>';
+        });
+        
+        // Button: Get get_meta()
+        btn_get_meta.addEventListener('click', function() {
+            var meta = capture.get_meta();
+            
+            if (meta) {
+                // Show detailed metadata
+                status_display.style.display = 'block';
+                var meta_html = '<strong>get_meta()</strong><br>';
+                meta_html += 'Type: ' + meta.type + '<br>';
+                meta_html += 'Format: ' + meta.format + '<br>';
+                meta_html += 'Quality: ' + meta.quality + '<br>';
+                meta_html += 'Size: ' + Math.round(meta.size / 1024) + ' KB<br>';
+                meta_html += 'MIME: ' + meta.mime_type + '<br>';
+                meta_html += 'Facing: ' + meta.facing_mode + '<br>';
+                if (meta.resolution) {
+                    meta_html += 'Resolution: ' + meta.resolution + '<br>';
+                }
+                meta_html += 'Filename: ' + meta.filename;
+                status_display.innerHTML = meta_html;
+            } else {
+                status_display.style.display = 'block';
+                status_display.innerHTML = '<strong>get_meta()</strong> = <span style="color: #dc3545; font-weight: bold;">null</span> (no photo captured)';
+            }
+        });
+        
+        // Button: Open Settings
+        btn_settings_open.addEventListener('click', function(e) {
+            e.stopPropagation();
+            capture.settings_open();
+        });
+        
+        // Button: Close Settings
+        btn_settings_close.addEventListener('click', function(e) {
+            e.stopPropagation();
+            capture.settings_close();
+        });
+        
+        // Button: Stop Stream
+        btn_stop.addEventListener('click', function() {
+            capture.stream_stop();
+        });
+        
+        // Tab functionality
+        var tab_buttons = document.querySelectorAll('.tab-button');
+        var tab_contents = document.querySelectorAll('.tab-content');
+        
+        tab_buttons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                var tab_name = this.getAttribute('data-tab');
+                
+                tab_buttons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                tab_contents.forEach(function(content) {
+                    content.classList.remove('active');
+                });
+                
+                this.classList.add('active');
+                document.getElementById(tab_name).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

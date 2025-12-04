@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Format Detection - MediaCapture Example</title>
+    <link rel="stylesheet" href="../dist/media-capture.css">
+    <link rel="stylesheet" href="examples-common.css">
+    <style>
+        .format-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: #fff;
+        }
+        .format-table th,
+        .format-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #dee2e6;
+        }
+        .format-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        .format-supported {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .format-unsupported {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .detection-result {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .detection-result h4 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="back-link">← Back to Examples</a>
+            <h1>Format Detection & Browser Compatibility</h1>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="capture-container"></div>
+
+        <div class="tabs">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="detection">Format Detection</button>
+                <button class="tab-button" data-tab="settings">Settings</button>
+                <button class="tab-button" data-tab="code">Code Example</button>
+            </div>
+
+            <div class="tab-content active" id="detection">
+                <h3>Your Browser's Format Support</h3>
+                <p>This page tests which media formats your browser supports and demonstrates how to use the <code>get_supported_formats()</code> method to ensure cross-browser compatibility.</p>
+
+                <div class="detection-result">
+                    <h4>Video Formats</h4>
+                    <table class="format-table">
+                        <thead>
+                            <tr>
+                                <th>Format</th>
+                                <th>Supported</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="video-formats-table">
+                            <tr><td colspan="3">Testing...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="detection-result">
+                    <h4>Audio Formats</h4>
+                    <table class="format-table">
+                        <thead>
+                            <tr>
+                                <th>Format</th>
+                                <th>Supported</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audio-formats-table">
+                            <tr><td colspan="3">Testing...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="detection-result">
+                    <h4>Recommended Configuration for Your Browser</h4>
+                    <pre id="recommended-config" style="background: #fff; padding: 10px; border-radius: 4px; overflow-x: auto;">Calculating...</pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="settings">
+                <h3>Configuration</h3>
+                <ul class="settings-list">
+                    <li>Mode: Video</li>
+                    <li>Format: Automatically detected based on browser support</li>
+                    <li>Method: <code>get_supported_formats()</code></li>
+                    <li>Description: Demonstrates format detection and dynamic format selection for maximum browser compatibility</li>
+                </ul>
+
+                <h3>Why Format Detection Matters</h3>
+                <ul class="settings-list">
+                    <li><strong>Browser Differences:</strong> Different browsers support different codecs and containers</li>
+                    <li><strong>User Experience:</strong> Choosing an unsupported format results in recording failures</li>
+                    <li><strong>Cross-Platform:</strong> Desktop and mobile browsers have different capabilities</li>
+                    <li><strong>Future-Proof:</strong> Format support changes as browsers evolve</li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="code">
+                <h3>Implementation</h3>
+                <div class="code-block">
+                    <pre><span class="code-comment">// Create a MediaCapture instance to access format detection</span>
+var container = document.getElementById('capture-container');
+var capture = new MediaCapture(container, {
+    mode: 'video'
+});
+
+<span class="code-comment">// Get supported formats</span>
+var supported = capture.get_supported_formats();
+
+<span class="code-comment">// Check what's supported</span>
+console.log('Video formats:', supported.video);
+<span class="code-comment">// { webm: true, mp4: true }</span>
+
+console.log('Audio formats:', supported.audio);
+<span class="code-comment">// { webm: true, mp4: false, ogg: true, wav: false }</span>
+
+<span class="code-comment">// Choose format based on support</span>
+var video_format = 'mp4';
+var audio_format = 'webm';
+
+if (!supported.video.mp4) {
+    <span class="code-comment">// Fallback to WebM if MP4 not supported</span>
+    video_format = 'webm';
+}
+
+if (!supported.audio.webm && supported.audio.ogg) {
+    <span class="code-comment">// Use Ogg if WebM not available</span>
+    audio_format = 'ogg';
+}
+
+<span class="code-comment">// Initialize with detected formats</span>
+var capture = new MediaCapture(container, {
+    mode: 'video',
+    video_format: video_format,
+    audio_format: audio_format,
+
+    on_video_captured: function(blob, filename, metadata) {
+        console.log('Video captured with format:', video_format);
+        console.log('Blob type:', blob.type);
+        console.log('Size:', Math.round(blob.size / 1024) + 'KB');
+    },
+
+    on_error: function(error) {
+        console.error('Error:', error);
+    }
+});</pre>
+                </div>
+
+                <h3>Format Detection Best Practices</h3>
+                <div class="code-block">
+                    <pre><span class="code-comment">// Create a helper function for format selection</span>
+function get_best_video_format(supported) {
+    <span class="code-comment">// Prefer MP4 for wider compatibility, fallback to WebM</span>
+    if (supported.video.mp4) return 'mp4';
+    if (supported.video.webm) return 'webm';
+    return 'webm'; <span class="code-comment">// Default fallback</span>
+}
+
+function get_best_audio_format(supported) {
+    <span class="code-comment">// Prefer WebM for quality, fallback chain</span>
+    if (supported.audio.webm) return 'webm';
+    if (supported.audio.mp4) return 'mp4';
+    if (supported.audio.ogg) return 'ogg';
+    return 'webm'; <span class="code-comment">// Default fallback</span>
+}
+
+<span class="code-comment">// Use in your application</span>
+var capture = new MediaCapture(container, {
+    mode: 'video'
+});
+
+var supported = capture.get_supported_formats();
+var video_format = get_best_video_format(supported);
+var audio_format = get_best_audio_format(supported);
+
+console.log('Selected formats:', { video: video_format, audio: audio_format });</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/media-capture.js"></script>
+    <script>
+        // Initialize MediaCapture to get access to format detection
+        var container = document.getElementById('capture-container');
+
+        // Create a minimal instance just for format detection
+        var capture = new MediaCapture(container, {
+            mode: 'video',
+            max_duration: 30
+        });
+
+        // Get supported formats
+        var supported = capture.get_supported_formats();
+
+        // Populate video formats table
+        var video_table = document.getElementById('video-formats-table');
+        var video_formats = [
+            { name: 'WebM', key: 'webm', rec: 'Best for web, wide support, good quality' },
+            { name: 'MP4', key: 'mp4', rec: 'Universal compatibility, works everywhere' }
+        ];
+
+        video_table.innerHTML = '';
+        video_formats.forEach(function(format) {
+            var row = document.createElement('tr');
+            var is_supported = supported.video[format.key];
+
+            row.innerHTML = '<td>' + format.name + '</td>' +
+                          '<td class="' + (is_supported ? 'format-supported' : 'format-unsupported') + '">' +
+                          (is_supported ? '✓ Supported' : '✗ Not Supported') +
+                          '</td>' +
+                          '<td>' + format.rec + '</td>';
+            video_table.appendChild(row);
+        });
+
+        // Populate audio formats table
+        var audio_table = document.getElementById('audio-formats-table');
+        var audio_formats = [
+            { name: 'WebM', key: 'webm', rec: 'Excellent quality, modern browsers' },
+            { name: 'MP4', key: 'mp4', rec: 'Good compatibility, AAC codec' },
+            { name: 'Ogg', key: 'ogg', rec: 'Open format, Firefox fallback' },
+            { name: 'WAV', key: 'wav', rec: 'Uncompressed, large files' }
+        ];
+
+        audio_table.innerHTML = '';
+        audio_formats.forEach(function(format) {
+            var row = document.createElement('tr');
+            var is_supported = supported.audio[format.key];
+
+            row.innerHTML = '<td>' + format.name + '</td>' +
+                          '<td class="' + (is_supported ? 'format-supported' : 'format-unsupported') + '">' +
+                          (is_supported ? '✓ Supported' : '✗ Not Supported') +
+                          '</td>' +
+                          '<td>' + format.rec + '</td>';
+            audio_table.appendChild(row);
+        });
+
+        // Generate recommended configuration
+        var video_format = supported.video.mp4 ? 'mp4' : 'webm';
+        var audio_format = supported.audio.webm ? 'webm' :
+                          (supported.audio.mp4 ? 'mp4' :
+                          (supported.audio.ogg ? 'ogg' : 'webm'));
+
+        var config_display = document.getElementById('recommended-config');
+        config_display.textContent =
+            'var capture = new MediaCapture(container, {\n' +
+            '    mode: \'video\',\n' +
+            '    video_format: \'' + video_format + '\',  // Recommended for your browser\n' +
+            '    audio_format: \'' + audio_format + '\',  // Recommended for your browser\n' +
+            '    max_duration: 30,\n' +
+            '    \n' +
+            '    on_video_captured: function(blob, filename, metadata) {\n' +
+            '        console.log(\'Captured!\', filename);\n' +
+            '    }\n' +
+            '});';
+
+        // Initialize with detected formats
+        capture = new MediaCapture(container, {
+            mode: 'video',
+            video_format: video_format,
+            audio_format: audio_format,
+            max_duration: 30,
+
+            on_video_captured: function(blob, filename, metadata) {
+                console.log('Video captured with detected format!');
+                console.log('Format used:', video_format);
+                console.log('Blob MIME type:', blob.type);
+                console.log('File size:', Math.round(blob.size / 1024) + 'KB');
+                console.log('Metadata:', metadata);
+            },
+
+            on_error: function(error) {
+                console.error('Error:', error);
+            }
+        });
+
+        // Tab functionality
+        var tab_buttons = document.querySelectorAll('.tab-button');
+        var tab_contents = document.querySelectorAll('.tab-content');
+
+        tab_buttons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                var tab_name = this.getAttribute('data-tab');
+
+                tab_buttons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                tab_contents.forEach(function(content) {
+                    content.classList.remove('active');
+                });
+
+                this.classList.add('active');
+                document.getElementById(tab_name).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
