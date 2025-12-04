@@ -5,8 +5,6 @@
 
 A lightweight, flexible JavaScript library for injecting video, photo, and audio capture functionality into any DOM element. Built with vanilla JavaScript, no dependencies required.
 
-**Repository:** [bitbucket.org/westguardsolutions/media-capture](https://bitbucket.org/westguardsolutions/media-capture)
-
 ## Table of Contents
 
 - [Features](#features)
